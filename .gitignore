@@ -10,6 +10,7 @@ build/
 # Error logs
 error_out.txt
 stdout_out.txt
+*.log
 
 # IDE files
 .vscode/
