@@ -15,7 +15,7 @@ import { useMongoAuthState } from "./whatsappMongoAuthState.js";
 let sock = null;
 let qrCodeBase64 = null;
 let isReady = false;
-let connectionState = "restoring"; // restoring | connected | disconnected | expired
+let connectionState = "restoring"; // restoring | pairing_required | connected | disconnected | expired
 const incomingMessages = [];
 let initializationInFlight = false;
 let reconnectTimer = null;
@@ -87,6 +87,7 @@ export const initWhatsApp = async () => {
 
             if (qr) {
                 console.log("🎫 WhatsApp QR Code generated (Baileys).");
+                connectionState = "pairing_required";
                 try {
                     qrCodeBase64 = await qrcode.toDataURL(qr);
                 } catch (err) {

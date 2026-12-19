@@ -47,6 +47,8 @@ export default function IntegrationsView({
         ? { cls: "badge-medium", text: "Checking connection..." }
         : whatsappStatus.isReady
         ? { cls: "badge-low", text: "Connected" }
+        : whatsappStatus.connectionState === "pairing_required"
+        ? { cls: "badge-medium", text: "Pairing Required" }
         : whatsappStatus.connectionState === "restoring"
         ? { cls: "badge-medium", text: "Restoring session..." }
         : { cls: "badge-urgent", text: "Not Connected" };
