@@ -139,7 +139,7 @@ export default function Login() {
 
                     <footer style={{ display: "flex", gap: "20px", fontSize: "12px", color: "#B8C5D6" }}>
                         <span>© {new Date().getFullYear()} Aevora</span>
-                        <Link to="/privacy" style={{ color: "#B8C5D6", textDecoration: "none" }}>Privacy</Link>
+                        <Link to="/privacy" style={{ color: "#B8C5D6", textDecoration: "none" }}>Privacy Policy</Link>
                         <Link to="/terms" style={{ color: "#B8C5D6", textDecoration: "none" }}>Terms</Link>
                     </footer>
                 </div>
