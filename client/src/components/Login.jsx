@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { motion as Motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { ShieldCheck, CheckCircle2, Pause, Play } from "lucide-react";
 import { API_BASE } from "../utils/api";
@@ -138,8 +139,8 @@ export default function Login() {
 
                     <footer style={{ display: "flex", gap: "20px", fontSize: "12px", color: "#B8C5D6" }}>
                         <span>© {new Date().getFullYear()} Aevora</span>
-                        <span>Privacy</span>
-                        <span>Terms</span>
+                        <Link to="/privacy" style={{ color: "#B8C5D6", textDecoration: "none" }}>Privacy</Link>
+                        <Link to="/terms" style={{ color: "#B8C5D6", textDecoration: "none" }}>Terms</Link>
                     </footer>
                 </div>
 
