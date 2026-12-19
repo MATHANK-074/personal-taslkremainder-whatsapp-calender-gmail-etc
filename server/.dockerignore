@@ -1,0 +1,8 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+.baileys_auth
+.wwebjs_auth
+.wwebjs_cache
+resource-samples.csv

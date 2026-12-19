@@ -2,6 +2,12 @@ import OpenAI from "openai";
 import { analyzeEmailRuleBased } from "./ruleBasedEmailAnalyzer.js";
 
 let groq;
+let quotaCooldownUntil = 0;
+
+const isQuotaError = (error) => {
+    const text = `${error?.message || ""} ${error?.code || ""}`.toLowerCase();
+    return error?.status === 429 || text.includes("quota") || text.includes("rate limit") || text.includes("too many requests");
+};
 
 const getGroqClient = () => {
     if (!groq) {
@@ -20,6 +26,12 @@ const getGroqClient = () => {
  * Extract task details from email content using Groq (Llama 3)
  */
 export const extractTaskFromEmail = async (emailContent) => {
+    const ruleResult = analyzeEmailRuleBased(emailContent);
+    if (process.env.EMAIL_AI_ANALYSIS !== "true" || !ruleResult.isActionable) {
+        return ruleResult;
+    }
+    if (Date.now() < quotaCooldownUntil) return ruleResult;
+
     try {
         const client = getGroqClient();
         const response = await client.chat.completions.create({
@@ -52,9 +64,10 @@ export const extractTaskFromEmail = async (emailContent) => {
         return JSON.parse(response.choices[0].message.content);
     } catch (error) {
         if (error.message === "GROQ_API_KEY_MISSING") {
-            return analyzeEmailRuleBased(emailContent);
+            return ruleResult;
         }
+        if (isQuotaError(error)) quotaCooldownUntil = Date.now() + 15 * 60 * 1000;
         console.error("Groq Service Error (falling back to rule-based):", error.message);
-        return analyzeEmailRuleBased(emailContent);
+        return ruleResult;
     }
 };

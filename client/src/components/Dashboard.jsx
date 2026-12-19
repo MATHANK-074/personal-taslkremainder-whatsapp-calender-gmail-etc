@@ -12,8 +12,7 @@ import CalendarView from "./CalendarView";
 import IntegrationsView from "./IntegrationsView";
 import { getDailyQuote } from "../utils/quotes";
 import { enablePushNotifications } from "../utils/pushNotifications";
-
-const API_BASE = "http://localhost:5000";
+import { API_BASE } from "../utils/api";
 
 export default function Dashboard() {
     const [tasks, setTasks] = useState([]);
@@ -72,7 +71,7 @@ export default function Dashboard() {
 
     const fetchWhatsAppStatus = async () => {
         try {
-            const res = await fetch(`${API_BASE}/api/tasks/whatsapp/status`, { credentials: "include" });
+            const res = await fetch(`${API_BASE}/api/tasks/whatsapp-status`, { credentials: "include" });
             if (res.ok) setWhatsappStatus(await res.json());
         } catch {
             // ignore
@@ -203,11 +202,11 @@ export default function Dashboard() {
         try {
             const endpoint =
                 type === "gmail"
-                    ? "/api/tasks/sync"
+                    ? "/api/tasks/sync-gmail"
                     : type === "calendar"
-                    ? "/api/tasks/calendar/sync"
-                    : "/api/tasks/whatsapp/sync";
-            const res = await fetch(`${API_BASE}${endpoint}`, { method: "POST", credentials: "include" });
+                    ? "/api/tasks/sync-calendar"
+                    : "/api/tasks/sync-whatsapp";
+            const res = await fetch(`${API_BASE}${endpoint}`, { method: "GET", credentials: "include" });
             const data = await res.json();
             if (!res.ok) throw new Error(data.message || `${type} sync failed`);
             const nextSync = {

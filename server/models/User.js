@@ -41,6 +41,11 @@ const UserSchema = new mongoose.Schema(
             ],
             default: [],
         },
+        syncState: {
+            gmailSince: { type: Date, default: null },
+            calendarSince: { type: Date, default: null },
+            lastIntegrationSyncAt: { type: Date, default: null },
+        },
     },
     { timestamps: true }
 );

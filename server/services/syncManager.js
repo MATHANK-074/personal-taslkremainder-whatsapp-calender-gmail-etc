@@ -1,13 +1,19 @@
 import User from "../models/User.js";
 import Task from "../models/Task.js";
 import { syncGmail, syncCalendar, syncWhatsApp } from "./syncService.js";
-import { getWhatsAppStatus } from "./whatsappService.js";
+import { getWhatsAppOwnerId, getWhatsAppStatus } from "./whatsappService.js";
 import { sendPushToUser } from "./pushService.js";
+import { decryptSecret } from "../utils/secretStore.js";
 
 const notifiedTaskIds = new Set();
 
-const SYNC_INTERVAL = 2 * 60 * 1000; // 2 minutes
+const SYNC_INTERVAL = Number(process.env.SYNC_INTERVAL_MS || 5 * 60 * 1000);
+const REMINDER_INTERVAL = Number(process.env.REMINDER_INTERVAL_MS || 2 * 60 * 1000);
 let isSyncing = false;
+let isReminding = false;
+let workerStarted = false;
+let syncTimer = null;
+let reminderTimer = null;
 
 /**
  * Sync all users who have active integration tokens
@@ -27,17 +33,27 @@ export const syncAllUsersData = async () => {
 
         for (const user of users) {
             try {
-                // 1. WhatsApp Sync (Global client for now)
+                const accessToken = decryptSecret(user.accessToken);
+                // 1. WhatsApp Sync (single configured owner)
                 const waStatus = getWhatsAppStatus();
-                if (waStatus.isReady) {
+                const whatsappOwnerId = await getWhatsAppOwnerId();
+                if (waStatus.isReady && whatsappOwnerId && String(whatsappOwnerId) === String(user._id)) {
                     await syncWhatsApp(user._id);
                 }
 
                 // 2. Gmail Sync
-                await syncGmail(user._id, user.accessToken);
+                await syncGmail(user._id, accessToken, user.syncState?.gmailSince);
 
                 // 3. Calendar Sync
-                await syncCalendar(user._id, user.accessToken);
+                await syncCalendar(user._id, accessToken, user.syncState?.calendarSince);
+
+                await User.updateOne({ _id: user._id }, {
+                    $set: {
+                        "syncState.gmailSince": new Date(),
+                        "syncState.calendarSince": new Date(),
+                        "syncState.lastIntegrationSyncAt": new Date(),
+                    },
+                });
 
                 // 4. Priority Auto-Escalation
                 await autoEscalateTasks(user._id);
@@ -104,13 +120,36 @@ const autoEscalateTasks = async (userId) => {
  * Initialize the background sync scheduler
  */
 export const startBackgroundSync = () => {
+    if (workerStarted) return;
+    workerStarted = true;
     console.log(`⏰ [SyncManager] Background sync scheduled every ${SYNC_INTERVAL / 1000 / 60} minutes.`);
 
     // Run once on startup after a short delay
-    setTimeout(syncAllUsersData, 10000);
+    const initialSync = setTimeout(syncAllUsersData, 10000);
+    initialSync.unref?.();
 
     // Schedule periodic runs
-    setInterval(syncAllUsersData, SYNC_INTERVAL);
+    syncTimer = setInterval(syncAllUsersData, SYNC_INTERVAL);
+    syncTimer.unref?.();
+    reminderTimer = setInterval(async () => {
+        if (isReminding) return;
+        isReminding = true;
+        try {
+            const users = await User.find({}).select("_id");
+            for (const user of users) await sendDeadlineReminders(user._id);
+        } finally {
+            isReminding = false;
+        }
+    }, REMINDER_INTERVAL);
+    reminderTimer.unref?.();
+};
+
+export const stopBackgroundSync = () => {
+    if (syncTimer) clearInterval(syncTimer);
+    if (reminderTimer) clearInterval(reminderTimer);
+    syncTimer = null;
+    reminderTimer = null;
+    workerStarted = false;
 };
 
 /**

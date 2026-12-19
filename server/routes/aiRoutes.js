@@ -23,7 +23,6 @@ const auth = (req, res, next) => {
 // @desc    Chat with JARVIS (Natural Language)
 router.post("/chat", auth, async (req, res) => {
     console.log("➡️ Received POST /api/ai/chat request");
-    console.log("Req Body:", req.body);
     console.log("User ID:", req.userId);
     const { message } = req.body;
     
@@ -43,9 +42,15 @@ router.post("/chat", auth, async (req, res) => {
             try {
                 // Use the last command found if multiple (usually only one)
                 const taskData = JSON.parse(matches[matches.length - 1][1]);
+                const allowedTaskData = {
+                    title: taskData.title,
+                    description: taskData.description,
+                    priority: taskData.priority,
+                    dueDate: taskData.dueDate,
+                };
                 createdTask = await Task.create({
                     userId: req.userId,
-                    ...taskData,
+                    ...allowedTaskData,
                     source: "jarvis-chat"
                 });
                 

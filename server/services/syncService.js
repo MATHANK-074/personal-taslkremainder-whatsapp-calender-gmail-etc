@@ -8,9 +8,9 @@ import { syncWhatsAppTasks as waSync } from "./whatsappService.js";
 /**
  * Synchronize Gmail messages into Tasks
  */
-export const syncGmail = async (userId, accessToken) => {
+export const syncGmail = async (userId, accessToken, since = null) => {
     console.log(`📥 [Sync] Gmail for User ${userId}`);
-    const emails = await fetchRecentEmails(accessToken);
+    const emails = await fetchRecentEmails(accessToken, 10, since);
 
     const results = await Promise.all(emails.map(async (email) => {
         try {
@@ -41,9 +41,9 @@ export const syncGmail = async (userId, accessToken) => {
 /**
  * Synchronize Calendar events into Tasks
  */
-export const syncCalendar = async (userId, accessToken) => {
+export const syncCalendar = async (userId, accessToken, since = null) => {
     console.log(`📅 [Sync] Calendar for User ${userId}`);
-    const events = await fetchUpcomingEvents(accessToken);
+    const events = await fetchUpcomingEvents(accessToken, since);
 
     const results = await Promise.all(events.map(async (event) => {
         try {

@@ -18,3 +18,7 @@ stdout_out.txt
 # WhatsApp Data
 .wwebjs_auth/
 .wwebjs_cache/
+.baileys_auth/
+server/.baileys_auth/
+server/.wwebjs_auth/
+server/.wwebjs_cache/

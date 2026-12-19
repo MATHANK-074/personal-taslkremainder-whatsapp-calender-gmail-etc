@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:5000";
+import { API_BASE } from "./api";
 
 function urlBase64ToUint8Array(base64String) {
     const padding = "=".repeat((4 - (base64String.length % 4)) % 4);

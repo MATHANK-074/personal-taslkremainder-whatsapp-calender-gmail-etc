@@ -3,7 +3,9 @@ import jwt from "jsonwebtoken";
 import Task from "../models/Task.js";
 import User from "../models/User.js";
 import { syncGmail, syncCalendar, syncWhatsApp } from "../services/syncService.js";
-import { getWhatsAppStatus, requestWhatsAppPairingCode } from "../services/whatsappService.js";
+import { assertWhatsAppOwner, getWhatsAppStatus, requestWhatsAppPairingCode } from "../services/whatsappService.js";
+import { decryptSecret } from "../utils/secretStore.js";
+import { validateTaskFields } from "../middleware/requestGuards.js";
 
 const router = express.Router();
 
@@ -58,7 +60,7 @@ router.get("/sync-gmail", auth, async (req, res) => {
             return res.status(400).json({ message: "Google account not connected" });
         }
 
-        const newTasks = await syncGmail(req.userId, user.accessToken);
+        const newTasks = await syncGmail(req.userId, decryptSecret(user.accessToken), user.syncState?.gmailSince);
         res.json({ message: `Sync complete. Found ${newTasks.length} new tasks.`, tasks: newTasks });
 
     } catch (error) {
@@ -78,7 +80,7 @@ router.get("/sync-calendar", auth, async (req, res) => {
             return res.status(400).json({ message: "Google account not connected" });
         }
 
-        const newTasks = await syncCalendar(req.userId, user.accessToken);
+        const newTasks = await syncCalendar(req.userId, decryptSecret(user.accessToken), user.syncState?.calendarSince);
         res.json({ message: `Sync complete. Found ${newTasks.length} new tasks.`, tasks: newTasks });
     } catch (error) {
         res.status(500).json({ message: "Calendar sync failed" });
@@ -89,6 +91,8 @@ router.get("/sync-calendar", auth, async (req, res) => {
 // @desc    Create a new task
 router.post("/", auth, async (req, res) => {
     try {
+        const validationError = validateTaskFields(req.body, { partial: false });
+        if (validationError) return res.status(400).json({ message: validationError });
         const { title, description, priority, dueDate, source } = req.body;
         const newTask = await Task.create({
             userId: req.userId,
@@ -108,9 +112,11 @@ router.post("/", auth, async (req, res) => {
 // @desc    Update a task
 router.patch("/:id", auth, async (req, res) => {
     try {
+        const validationError = validateTaskFields(req.body);
+        if (validationError) return res.status(400).json({ message: validationError });
         const updatedTask = await Task.findOneAndUpdate(
             { _id: req.params.id, userId: req.userId },
-            req.body,
+            { $set: req.body },
             { new: true }
         );
         if (!updatedTask) return res.status(404).json({ message: "Task not found" });
@@ -137,8 +143,13 @@ router.delete("/:id", auth, async (req, res) => {
 
 // @route   GET /api/tasks/whatsapp-status
 // @desc    Get WhatsApp connection status and QR code
-router.get("/whatsapp-status", auth, (req, res) => {
-    res.json(getWhatsAppStatus());
+router.get("/whatsapp-status", auth, async (req, res) => {
+    try {
+        await assertWhatsAppOwner(req.userId);
+        res.json(getWhatsAppStatus());
+    } catch (error) {
+        res.status(403).json({ message: error.message });
+    }
 });
 
 // @route   GET /api/tasks/sync-whatsapp
@@ -161,6 +172,8 @@ router.get("/sync-whatsapp", auth, async (req, res) => {
 // @desc    Update task (status, title, description, priority, dueDate)
 router.put("/:id", auth, async (req, res) => {
     try {
+        const validationError = validateTaskFields(req.body);
+        if (validationError) return res.status(400).json({ message: validationError });
         const updates = { ...req.body };
         if (updates.status === "completed") {
             updates.completedAt = new Date();
@@ -185,7 +198,7 @@ router.put("/:id", auth, async (req, res) => {
 router.post("/whatsapp/pair", auth, async (req, res) => {
     try {
         const { phoneNumber } = req.body;
-        const pairingCode = await requestWhatsAppPairingCode(phoneNumber);
+        const pairingCode = await requestWhatsAppPairingCode(phoneNumber, req.userId);
         res.json({ pairingCode });
     } catch (error) {
         console.error("WhatsApp Pairing Error:", error.message);

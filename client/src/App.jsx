@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Dashboard from "./components/Dashboard";
 import Login from "./components/Login";
 import "./index.css";
+import { API_BASE } from "./utils/api";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -11,7 +12,7 @@ function App() {
 
   useEffect(() => {
     // Fetch user profile on mount
-    fetch("http://localhost:5000/api/auth/me", { credentials: "include" })
+    fetch(`${API_BASE}/api/auth/me`, { credentials: "include" })
       .then((res) => {
         if (res.ok) return res.json();
         throw new Error("Not authenticated");
@@ -28,7 +29,7 @@ function App() {
 
   const handleLogout = async () => {
     try {
-      await fetch("http://localhost:5000/api/auth/logout", {
+      await fetch(`${API_BASE}/api/auth/logout`, {
         method: "POST",
         credentials: "include",
       });

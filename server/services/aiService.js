@@ -3,6 +3,12 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import Task from "../models/Task.js";
 
 let groq;
+let aiQuotaCooldownUntil = 0;
+
+const isQuotaError = (error) => {
+    const text = `${error?.message || ""} ${error?.code || ""}`.toLowerCase();
+    return error?.status === 429 || text.includes("quota") || text.includes("rate limit") || text.includes("too many requests");
+};
 
 const getGroqClient = () => {
     if (!groq) {
@@ -46,7 +52,7 @@ Capabilities:
 COMMAND FORMAT:
 [COMMAND:CREATE_TASK:{"title":"...","description":"...","priority":"urgent","dueDate":"YYYY-MM-DDTHH:MM:SS.SSSZ"}]`;
 
-        if (process.env.GEMINI_API_KEY) {
+        if (process.env.GEMINI_API_KEY && Date.now() >= aiQuotaCooldownUntil) {
             const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
             const model = genAI.getGenerativeModel({ model: "gemini-3.8-flash" });
             const result = await model.generateContent(`${systemPrompt}\n\nUser: ${message}`);
@@ -54,6 +60,8 @@ COMMAND FORMAT:
         }
 
         const client = getGroqClient();
+
+        if (Date.now() < aiQuotaCooldownUntil) return await processLocalChat(userId, message);
 
         const response = await client.chat.completions.create({
             model: "llama-3.3-70b-versatile",
@@ -102,6 +110,7 @@ COMMAND FORMAT:
             text: aiResponse,
         };
     } catch (error) {
+        if (isQuotaError(error)) aiQuotaCooldownUntil = Date.now() + 15 * 60 * 1000;
         console.error("AI Chat Service Error (using local fallback):", error.message);
         return await processLocalChat(userId, message);
     }

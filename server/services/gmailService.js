@@ -9,7 +9,7 @@ const getGmailClient = (accessToken) => {
 /**
  * Fetch the latest N emails for a user
  */
-export const fetchRecentEmails = async (accessToken, maxResults = 10) => {
+export const fetchRecentEmails = async (accessToken, maxResults = 10, since = null) => {
     const gmail = getGmailClient(accessToken);
 
     try {
@@ -17,7 +17,7 @@ export const fetchRecentEmails = async (accessToken, maxResults = 10) => {
         const response = await gmail.users.messages.list({
             userId: "me",
             maxResults,
-            q: "is:unread", // Fetch only unread emails for task extraction
+            q: since ? `is:unread after:${Math.floor(new Date(since).getTime() / 1000)}` : "is:unread",
         });
 
         const messages = response.data.messages || [];

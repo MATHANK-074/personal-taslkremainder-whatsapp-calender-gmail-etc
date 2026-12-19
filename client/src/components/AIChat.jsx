@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import { Send, Sparkles, X, CheckCircle2, AlertCircle, Copy, Check } from "lucide-react";
+import { API_BASE } from "../utils/api";
 
 const QUICK_ACTIONS = [
     "Plan my day",
@@ -52,7 +53,7 @@ export default function AIChat({ isOpen, onClose, onTaskCreated }) {
         const cleanText = rawText.replace(match[0], "").trim();
         try {
             const payload = JSON.parse(match[1]);
-            const res = await fetch("http://localhost:5000/api/tasks", {
+            const res = await fetch(`${API_BASE}/api/tasks`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",
@@ -86,7 +87,7 @@ export default function AIChat({ isOpen, onClose, onTaskCreated }) {
         setLoading(true);
 
         try {
-            const res = await fetch("http://localhost:5000/api/ai/chat", {
+            const res = await fetch(`${API_BASE}/api/ai/chat`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",

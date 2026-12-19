@@ -3,7 +3,7 @@ import { google } from "googleapis";
 /**
  * Fetch upcoming events from the user's Google Calendar
  */
-export const fetchUpcomingEvents = async (accessToken) => {
+export const fetchUpcomingEvents = async (accessToken, since = null) => {
     try {
         const auth = new google.auth.OAuth2();
         auth.setCredentials({ access_token: accessToken });
@@ -11,9 +11,13 @@ export const fetchUpcomingEvents = async (accessToken) => {
         const calendar = google.calendar({ version: "v3", auth });
 
         // Fetch events from now onwards
+        const sinceWithOverlap = since
+            ? new Date(new Date(since).getTime() - 60 * 60 * 1000)
+            : new Date();
+
         const response = await calendar.events.list({
             calendarId: "primary",
-            timeMin: new Date().toISOString(),
+            timeMin: sinceWithOverlap.toISOString(),
             maxResults: 10,
             singleEvents: true,
             orderBy: "startTime",

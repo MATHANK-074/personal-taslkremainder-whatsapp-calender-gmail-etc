@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { ShieldCheck, CheckCircle2, Pause, Play } from "lucide-react";
+import { API_BASE } from "../utils/api";
 
 const DEMO_TASKS = [
     { id: 1, title: "Review internship application", priority: "Urgent", color: "#FB7185" },
@@ -32,7 +33,7 @@ export default function Login() {
 
     const handleGoogleLogin = () => {
         setRedirecting(true);
-        window.location.href = "http://localhost:5000/api/auth/google";
+        window.location.href = `${API_BASE}/api/auth/google`;
     };
 
     return (
