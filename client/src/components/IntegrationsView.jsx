@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { RefreshCw, Settings2, CheckCircle2, AlertCircle } from "lucide-react";
 
 const GmailLogo = () => (
@@ -67,7 +67,7 @@ export default function IntegrationsView({
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
                 {/* Gmail Card */}
-                <motion.div
+                <Motion.div
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.2 }}
@@ -103,10 +103,10 @@ export default function IntegrationsView({
                             Scope: Read-only Gmail access via Google OAuth 2.0.
                         </div>
                     )}
-                </motion.div>
+                </Motion.div>
 
                 {/* Google Calendar Card */}
-                <motion.div
+                <Motion.div
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.2, delay: 0.05 }}
@@ -142,10 +142,10 @@ export default function IntegrationsView({
                             Scope: Read-only Calendar events via Google OAuth 2.0.
                         </div>
                     )}
-                </motion.div>
+                </Motion.div>
 
                 {/* WhatsApp Card */}
-                <motion.div
+                <Motion.div
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.2, delay: 0.1 }}
@@ -204,7 +204,7 @@ export default function IntegrationsView({
                             )}
                         </div>
                     )}
-                </motion.div>
+                </Motion.div>
             </div>
 
             <div className="panel" style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "12px", color: "#64748B" }}>

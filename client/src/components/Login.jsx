@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence, MotionConfig } from "framer-motion";
+import { motion as Motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { ShieldCheck, CheckCircle2, Pause, Play } from "lucide-react";
 import { API_BASE } from "../utils/api";
 
@@ -40,7 +40,7 @@ export default function Login() {
         <MotionConfig reducedMotion="user">
             <div className="login-cinematic" onMouseMove={handleMouseMove}>
                 {/* Full-Screen Background Artwork */}
-                <motion.div
+                <Motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.6 }}
@@ -67,7 +67,7 @@ export default function Login() {
 
                 {/* Left 35-40%: Authentication */}
                 <div className="login-auth-col">
-                    <motion.header
+                    <Motion.header
                         initial={{ opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25 }}
@@ -80,9 +80,9 @@ export default function Login() {
                         <span style={{ fontSize: "24px", fontWeight: 700, letterSpacing: "-0.03em", color: "#F8FAFC" }}>
                             aevora.
                         </span>
-                    </motion.header>
+                    </Motion.header>
 
-                    <motion.main
+                    <Motion.main
                         initial={{ opacity: 0, y: 14 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.3, delay: 0.08 }}
@@ -103,7 +103,7 @@ export default function Login() {
                             </p>
                         </div>
 
-                        <motion.button
+                        <Motion.button
                             type="button"
                             className="btn-google"
                             onClick={handleGoogleLogin}
@@ -122,19 +122,19 @@ export default function Login() {
                             </span>
                             <span>{redirecting ? "Signing in to Aevora..." : "Continue with Google"}</span>
                             {redirecting && (
-                                <motion.span
+                                <Motion.span
                                     animate={{ rotate: 360 }}
                                     transition={{ repeat: Infinity, duration: 0.9, ease: "linear" }}
                                     style={{ width: 14, height: 14, border: "2px solid rgba(255,255,255,0.35)", borderTopColor: "#FFFFFF", borderRadius: "50%", display: "inline-block" }}
                                 />
                             )}
-                        </motion.button>
+                        </Motion.button>
 
                         <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "#B8C5D6" }}>
                             <ShieldCheck size={14} color="#34D399" />
                             <span>Secure Google OAuth 2.0 · Zero password storage</span>
                         </div>
-                    </motion.main>
+                    </Motion.main>
 
                     <footer style={{ display: "flex", gap: "20px", fontSize: "12px", color: "#B8C5D6" }}>
                         <span>© {new Date().getFullYear()} Aevora</span>
@@ -159,7 +159,7 @@ export default function Login() {
                         </svg>
 
                         {/* Gmail Module — Upper Left */}
-                        <motion.div
+                        <Motion.div
                             className={`eco-node ${stage === 0 ? "active" : ""}`}
                             style={{ top: 18, left: 12 }}
                             animate={{ y: stage === 0 ? -3 : 0 }}
@@ -171,10 +171,10 @@ export default function Login() {
                             </div>
                             <div style={{ fontSize: "11px", color: "#B8C5D6", marginTop: 4 }}>Important email detected</div>
                             <div style={{ fontSize: "11px", color: "#93C5FD" }}>Internship application deadline</div>
-                        </motion.div>
+                        </Motion.div>
 
                         {/* Google Calendar Module — Upper Right */}
-                        <motion.div
+                        <Motion.div
                             className={`eco-node ${stage === 1 ? "active" : ""}`}
                             style={{ top: 18, right: 12 }}
                             animate={{ y: stage === 1 ? -3 : 0 }}
@@ -186,10 +186,10 @@ export default function Login() {
                             </div>
                             <div style={{ fontSize: "11px", color: "#B8C5D6", marginTop: 4 }}>Upcoming meeting</div>
                             <div style={{ fontSize: "11px", color: "#93C5FD" }}>4:30 PM</div>
-                        </motion.div>
+                        </Motion.div>
 
                         {/* WhatsApp Module — Middle Right */}
-                        <motion.div
+                        <Motion.div
                             className={`eco-node ${stage === 2 ? "active" : ""}`}
                             style={{ top: 142, right: 12 }}
                             animate={{ y: stage === 2 ? -3 : 0 }}
@@ -201,15 +201,15 @@ export default function Login() {
                             </div>
                             <div style={{ fontSize: "11px", color: "#B8C5D6", marginTop: 4 }}>Actionable message detected</div>
                             <div style={{ fontSize: "11px", color: "#34D399" }}>Meeting reminder</div>
-                        </motion.div>
+                        </Motion.div>
 
                         {/* Central Aevora Intelligence Core */}
-                        <motion.div
+                        <Motion.div
                             animate={{ x: parallax.x, y: parallax.y }}
                             transition={{ type: "spring", stiffness: 120, damping: 20 }}
                             style={{ position: "relative", marginTop: "116px", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}
                         >
-                            <motion.div
+                            <Motion.div
                                 animate={{
                                     scale: stage === 3 ? [1, 1.08, 1] : [1, 1.03, 1],
                                     boxShadow: stage === 3
@@ -232,14 +232,14 @@ export default function Login() {
                                     <path d="M32 8L10 56H20.5L32 29.5L43.5 56H54L32 8Z" fill="#F8FAFC" />
                                     <circle cx="32" cy="46" r="5" fill="#3B82F6" />
                                 </svg>
-                            </motion.div>
+                            </Motion.div>
                             <span style={{ fontSize: "11px", fontWeight: 600, letterSpacing: "0.08em", color: "#93C5FD", textTransform: "uppercase" }}>
                                 Aevora Intelligence
                             </span>
-                        </motion.div>
+                        </Motion.div>
 
                         {/* Floating Aevora Daily Focus Preview */}
-                        <motion.div
+                        <Motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.3 }}
@@ -301,7 +301,7 @@ export default function Login() {
                                     );
                                 })}
                             </div>
-                        </motion.div>
+                        </Motion.div>
                     </div>
                 </div>
             </div>

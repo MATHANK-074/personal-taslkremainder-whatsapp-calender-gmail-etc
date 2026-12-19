@@ -27,8 +27,10 @@ process.on('uncaughtException', (err) => {
     console.error('⚠️ [Uncaught Exception]');
 });
 
-// Connect to MongoDB
-connectDB();
+// Wait for MongoDB before starting integrations or background workers.
+// This prevents startup races on hosted platforms where the database may take
+// longer to become reachable than the application process.
+await connectDB();
 
 // Configure Passport AFTER dotenv loads
 const passport = configurePassport();

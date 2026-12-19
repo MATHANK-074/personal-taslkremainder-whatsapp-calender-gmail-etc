@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence, MotionConfig } from "framer-motion";
+import { motion as Motion, AnimatePresence, MotionConfig } from "framer-motion";
 import {
     LayoutDashboard, Inbox, Calendar as CalendarIcon, CheckCircle2, Clock,
     ListTodo, Plug, Settings, Search, Plus, Bell, Bot, PanelLeftClose,
@@ -42,9 +42,6 @@ export default function Dashboard() {
     });
     const [whatsappStatus, setWhatsappStatus] = useState({ isReady: false, connectionState: "restoring", qrCode: null });
     const [waStatusLoading, setWaStatusLoading] = useState(true);
-    const [waPhone, setWaPhone] = useState("");
-    const [waPairingCode, setWaPairingCode] = useState("");
-    const [waPairingLoading, setWaPairingLoading] = useState(false);
 
     // New / Edit Task Modal
     const [showTaskModal, setShowTaskModal] = useState(false);
@@ -324,9 +321,6 @@ export default function Dashboard() {
         });
     };
 
-    const hour = new Date().getHours();
-    const greeting = hour < 12 ? "Good morning, Mathan." : hour < 17 ? "Good afternoon, Mathan." : "Good evening, Mathan.";
-    const completionPct = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
     const todayLabel = new Date().toLocaleDateString("en-IN", {
         month: "long",
         day: "numeric",
@@ -348,7 +342,7 @@ export default function Dashboard() {
         <MotionConfig reducedMotion="user">
             <div className="workspace-shell">
                 {/* Collapsible Left Sidebar */}
-                <motion.aside
+                <Motion.aside
                     className="sidebar"
                     animate={{ width: sidebarCollapsed ? 64 : 236 }}
                     transition={{ type: "spring", stiffness: 320, damping: 30 }}
@@ -389,7 +383,7 @@ export default function Dashboard() {
                             );
                         })}
                     </nav>
-                </motion.aside>
+                </Motion.aside>
 
                 {/* Main Column */}
                 <div className="main-column">
@@ -461,7 +455,7 @@ export default function Dashboard() {
 
                             <AnimatePresence>
                                 {notifOpen && (
-                                    <motion.div
+                                    <Motion.div
                                         className="notif-popover"
                                         initial={{ opacity: 0, y: -6 }}
                                         animate={{ opacity: 1, y: 0 }}
@@ -486,7 +480,7 @@ export default function Dashboard() {
                                                 ))}
                                             </div>
                                         )}
-                                    </motion.div>
+                                    </Motion.div>
                                 )}
                             </AnimatePresence>
 
@@ -515,14 +509,14 @@ export default function Dashboard() {
                         ) : activeSection === "today" || activeSection === "overview" ? (
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "8px" }}>
                                 <div>
-                                    <motion.h1
+                                    <Motion.h1
                                         initial={{ opacity: 0, y: 4 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ duration: 0.22 }}
                                         style={{ fontSize: "20px", fontWeight: 700, letterSpacing: "-0.02em", color: "#10243D" }}
                                     >
                                         "{getDailyQuote()}"
-                                    </motion.h1>
+                                    </Motion.h1>
                                     <p style={{ fontSize: "13px", color: "#64748B", marginTop: "2px" }}>
                                         {todayLabel} · {stats.total - stats.completed} active · {stats.completed} completed
                                     </p>
@@ -554,7 +548,7 @@ export default function Dashboard() {
                                 return (
                                     <div key={s.label} className="stat-card">
                                         <div className="stat-label"><span>{s.label}</span><Icon size={14} color={s.iconColor} /></div>
-                                        <motion.div
+                                        <Motion.div
                                             key={s.value}
                                             initial={{ opacity: 0.6, y: 2 }}
                                             animate={{ opacity: 1, y: 0 }}
@@ -563,7 +557,7 @@ export default function Dashboard() {
                                             style={{ color: s.color }}
                                         >
                                             {s.value}
-                                        </motion.div>
+                                        </Motion.div>
                                     </div>
                                 );
                             })}
@@ -670,7 +664,7 @@ export default function Dashboard() {
                                             {filteredTasks.map((task) => {
                                                 const isDone = task.status === "completed";
                                                 return (
-                                                    <motion.div
+                                                    <Motion.div
                                                         key={task._id}
                                                         layout
                                                         initial={{ opacity: 0, y: 4 }}
@@ -686,9 +680,9 @@ export default function Dashboard() {
                                                             aria-label={isDone ? `Reopen ${task.title}` : `Complete ${task.title}`}
                                                         >
                                                             {isDone && (
-                                                                <motion.span initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ duration: 0.15 }}>
+                                                                <Motion.span initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ duration: 0.15 }}>
                                                                     <Check size={12} strokeWidth={3} />
-                                                                </motion.span>
+                                                                </Motion.span>
                                                             )}
                                                         </button>
 
@@ -769,7 +763,7 @@ export default function Dashboard() {
                                                                 </button>
                                                             </div>
                                                         )}
-                                                    </motion.div>
+                                                    </Motion.div>
                                                 );
                                             })}
                                         </AnimatePresence>
@@ -830,14 +824,14 @@ export default function Dashboard() {
                 {/* Task Details Side Drawer */}
                 <AnimatePresence>
                     {selectedTask && (
-                        <motion.div
+                        <Motion.div
                             className="drawer-backdrop"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             onClick={() => setSelectedTask(null)}
                         >
-                            <motion.div
+                            <Motion.div
                                 className="drawer-panel"
                                 initial={{ x: 320 }}
                                 animate={{ x: 0 }}
@@ -889,15 +883,15 @@ export default function Dashboard() {
                                         Delete
                                     </button>
                                 </div>
-                            </motion.div>
-                        </motion.div>
+                            </Motion.div>
+                        </Motion.div>
                     )}
                 </AnimatePresence>
 
                 {/* New / Edit Task Modal */}
                 <AnimatePresence>
                     {showTaskModal && (
-                        <motion.div
+                        <Motion.div
                             className="modal-backdrop"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
@@ -905,7 +899,7 @@ export default function Dashboard() {
                             role="dialog"
                             aria-modal="true"
                         >
-                            <motion.form
+                            <Motion.form
                                 className="modal-card"
                                 initial={{ scale: 0.96, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
@@ -952,15 +946,15 @@ export default function Dashboard() {
                                     <button type="button" className="btn" onClick={() => setShowTaskModal(false)}>Cancel</button>
                                     <button type="submit" className="btn btn-primary">{editingTaskId ? "Save Changes" : "Create Task"}</button>
                                 </div>
-                            </motion.form>
-                        </motion.div>
+                            </Motion.form>
+                        </Motion.div>
                     )}
                 </AnimatePresence>
 
                 {/* Undo Toast */}
                 <AnimatePresence>
                     {toast && (
-                        <motion.div
+                        <Motion.div
                             className="toast-container"
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -982,7 +976,7 @@ export default function Dashboard() {
                                     Undo
                                 </button>
                             )}
-                        </motion.div>
+                        </Motion.div>
                     )}
                 </AnimatePresence>
             </div>
